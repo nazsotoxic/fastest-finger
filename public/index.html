@@ -102,7 +102,7 @@
 
 /* V60 — compact fighter card, account stats, and hub-only dance */
 #hubCharacter{grid-template-rows:auto auto auto;gap:4px 8px}
-#hubCharacterArt{grid-row:1/4;overflow:visible;--dance-delay:0s}
+#hubCharacterArt{grid-row:1/4;overflow:visible}
 #hubCharacterArt svg{height:78px;overflow:visible}
 #hubCharacter button#openStats{grid-column:2;grid-row:2;background:linear-gradient(135deg,#0e7490,#164e63);border:1px solid #67e8f9;color:#ecfeff;font-weight:800}
 #hubCharacter button#editCharacter{grid-column:2;grid-row:3}
@@ -110,15 +110,8 @@
 #hubMusicControls button{width:auto;min-height:26px;padding:4px 8px;margin:0;font-size:11px;border:1px solid #38bdf866;border-radius:7px;background:#19304a;color:#e0f2fe;font-weight:800}
 #hubMusicControls input{width:70px;margin:0;padding:0;accent-color:#22d3ee}
 #hubMusicControls label{display:flex;align-items:center;gap:4px}
-#hubCharacterArt.dance-live .body{transform-box:view-box;transform-origin:70px 131px;animation:hubFunkyDance 1.8181818s var(--dance-delay) infinite ease-in-out}
-#hubCharacterArt.dance-live .casting-arm{transform-box:view-box;transform-origin:95px 73px;animation:hubArmGroove .9090909s var(--dance-delay) infinite ease-in-out}
-#hubCharacterArt.dance-live .left-groove{transform-box:view-box;transform-origin:46px 73px;animation:hubLeftGroove .9090909s var(--dance-delay) infinite ease-in-out}
-#hubCharacterArt.dance-live svg>ellipse{transform-origin:center;transform-box:fill-box;animation:hubShadow .45454545s var(--dance-delay) infinite ease-in-out}
-@keyframes hubFunkyDance{0%,100%{transform:translate(-6px,0) rotate(-11deg) scaleY(.94)}12.5%{transform:translate(0,-9px) rotate(-4deg) scaleY(1.02)}25%{transform:translate(7px,1px) rotate(12deg) scaleY(.92)}37.5%{transform:translate(2px,-11px) rotate(5deg)}50%{transform:translate(-7px,0) rotate(-12deg)}62.5%{transform:translate(0,-9px) rotate(-3deg)}75%{transform:translate(8px,1px) rotate(13deg) scaleY(.92)}87.5%{transform:translate(2px,-13px) rotate(5deg)}}
-@keyframes hubArmGroove{0%,100%{transform:rotate(-37deg)}50%{transform:rotate(32deg)}}
-@keyframes hubLeftGroove{0%,100%{transform:rotate(35deg)}50%{transform:rotate(-40deg)}}
-@keyframes hubShadow{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.72);opacity:.24}}
-@media(prefers-reduced-motion:reduce){#hubCharacterArt.dance-live *{animation:none!important}}
+/* Hub dance is posed in SVG on the same 90 BPM clock as the beat. */
+#hubCharacterArt svg{contain:none}
 #statsDialog{box-sizing:border-box;background:radial-gradient(ellipse at top right,#123655,#0c1729 65%);color:#f2f9ff;border:1px solid #3ba7c6;border-radius:20px;width:min(92vw,760px);max-height:88vh;overflow:auto;padding:clamp(12px,3vw,24px);box-shadow:0 0 45px #0891b244}
 #statsDialog::backdrop{background:#020617bb;backdrop-filter:blur(5px)}
 #statsDialog .stats-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
@@ -178,27 +171,121 @@
 <button id="memReady">Ready up</button> <button id="memLeave">Leave match</button>
 </div><details id="memLeaderboard" class="mem-panel" hidden><summary>Ranked leaderboard</summary><ol id="memRankList"></ol></details>
 </section>
-<div id="buttonWorld" hidden><header><div class="eyebrow">REACTION DUEL 1v1</div><h1>FASTEST<br>FINGER</h1><small>ELEMENTAL ARENA · ONLINE MULTIPLAYER</small><details class="audio-settings"><summary>Sound settings</summary><label for="musicVolume">Menu music <input id="musicVolume" type="range" min="0" max="100" value="15"><output id="musicValue">15%</output></label></details></header><section id="join"><p class="game-description">Wait for the button to turn green, then click or tap as quickly as possible. The fastest valid reaction wins. Do not click early.</p><div class="v56-back-row"><button id="backHub" hidden>← Back</button></div><h2>Choose your mode</h2><div class="mode-grid"><button id="publicMode"><span class="tag">01 / MATCHMAKING</span><strong>Public server ↗</strong><small>Find an opponent online</small></button><button id="privateMode"><span class="tag">02 / INVITE ONLY</span><strong>Private server ↗</strong><small>Create or join a room</small></button><button id="practiceMode"><span class="tag">03 / TRAINING</span><strong>Practice ↗</strong><small>Challenge a computer opponent</small></button><button id="rankedMode"><span class="tag">04 / COMPETITIVE</span><strong>Ranked ↗</strong><small>Earn ranked points</small></button></div><div id="rankedPanel" hidden><h2>Ranked arena</h2><button id="rank1">1v1</button><button id="rank2">2v2</button><button id="rankBoard">Leaderboard</button><div id="board"></div><div id="duoPanel" hidden><h3>Ranked 2v2</h3><button id="duoFriend">Invite friend</button><button id="duoSolo">Solo queue</button><button id="duoTrain">2v2 practice</button><div id="duoOptions" hidden><h3 id="duoTitle">Duo lobby</h3><label id="partnerLabel">Teammate <select id="duoPartner"><option value="trainingFriend">Friend</option><option value="trainingSolo">AI teammate</option></select></label><label id="duoDifficultyLabel">Difficulty <select id="duoDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label><button id="duoCreate">Create party / Start</button><input id="duoCode" inputmode="numeric" maxlength="4" placeholder="Friend party code"><button id="duoEnter">Join friend</button></div></div><button id="rankBack">Back</button></div><div id="selection" hidden><h2>Match setup</h2><input id="name" maxlength="40" placeholder="Username"><p id="error" style="color:#f87171" role="alert"></p><div id="matchControls"><div><label for="target">Wins to win the match: </label><select id="target" style="font:inherit;padding:10px;background:#253047;color:white;border-radius:8px"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10" selected>10</option></select><p><small>Private room creator sets the target. Public matchmaking pairs matching targets.</small></p></div></div><div id="elements"></div><div id="skins"></div><div id="preview" class="fighter"></div><section id="customize"><h3>Fighter workshop</h3><label>Hair style <select id="hairStyle"><option>spiky</option><option>short</option><option>long</option><option>curly</option></select></label><div id="colors"></div><button id="resetLook" type="button">Reset appearance</button></section><button id="queue">Find opponent</button><div id="privateOptions"><button id="create">Create room</button><input id="code" maxlength="4" inputmode="numeric" placeholder="4-digit room code"><button id="enter">Join room</button></div><div id="practiceOptions" hidden><label for="difficulty">AI difficulty: </label><select id="difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select><button id="practiceStart">Start practice</button></div></div></section><section id="game" hidden><button type="button" id="buttonArenaBack">← Back to previous screen</button><nav class="arena-nav"><button id="menu">← Main menu</button><button id="mute" aria-pressed="false">Sound: on</button></nav><p>Room: <b id="room"></b> <button id="copy">Copy code</button></p><div id="players"></div><div id="result" hidden><h2 id="resultTitle"></h2><p id="rematchCount"></p></div><button id="ready">Ready up</button><button id="light">WAIT</button><p id="status"></p><small>Click only when green. Fastest valid reaction wins.</small></section><footer>Fastest Finger / Elemental Arena · V60</footer></div></main><aside id="chat" hidden><div class="chathead">MATCH CHAT <button id="hideChat" type="button">Hide</button></div><div id="chatBody"><div id="chatLog" role="log" aria-live="polite"></div><form id="chatForm"><input id="chatText" maxlength="160" autocomplete="off" placeholder="Type a message" aria-label="Chat message"><button>Send</button></form><small>Keep it friendly. Never share personal information.</small></div></aside><script src="/socket.io/socket.io.js"></script><script>const s=io(),e=id=>document.getElementById(id);let token=localStorage.getItem('ffRankToken');if(!token){token=crypto.randomUUID();localStorage.setItem('ffRankToken',token)}e('rankedMode').onclick=()=>{showRanked(true);e('rankedPanel').hidden=false;e('duoPanel').hidden=true;e('duoOptions').hidden=true;e('selection').hidden=true;document.querySelector('.mode-grid').hidden=true};e('rankBack').onclick=()=>{showRanked(false);e('rankedPanel').hidden=true;e('selection').hidden=true;document.querySelector('.mode-grid').hidden=false};e('rank1').onclick=()=>{e('duoPanel').hidden=true;duo='solo';chooseMode('ranked1')};e('rank2').onclick=()=>{e('duoPanel').hidden=false;e('duoOptions').hidden=true;e('selection').hidden=true};e('duoSolo').onclick=()=>{duo='solo';chooseMode('ranked2')};function chooseDuo(train){duo=train?'trainingFriend':'party';chooseMode('ranked2');e('queue').hidden=true;e('duoOptions').hidden=false;e('partnerLabel').hidden=!train;e('duoDifficultyLabel').hidden=!train;e('duoPartner').value='trainingFriend';e('duoTitle').textContent=train?'2v2 practice':'Invite a friend';e('duoCreate').textContent=train?'Create practice / Start':'Create party code';e('duoCode').hidden=false;e('duoEnter').hidden=false}e('duoFriend').onclick=()=>chooseDuo(false);e('duoTrain').onclick=()=>chooseDuo(true);e('duoPartner').onchange=()=>{duo=e('duoPartner').value;e('duoCode').hidden=duo==='trainingSolo';e('duoEnter').hidden=duo==='trainingSolo'};e('duoCreate').onclick=()=>join('');e('duoEnter').onclick=()=>{if(/^\d{4}$/.test(e('duoCode').value))join(e('duoCode').value)};e('rankBoard').onclick=()=>s.emit('leaderboard');s.on('leaderboard',rows=>{e('board').replaceChildren(...rows.map((p,i)=>{let d=document.createElement('p');d.textContent=`#${i+1} ${p.name} — ${p.points} RP`;return d}));if(!rows.length)e('board').textContent='No ranked scores yet'});
-let audio,muted=false,musicBus,effectsBus,musicTimer,musicStep=0,nextMusicTime=0,danceStart=0,menuPlaying=false;let hubMusicMuted=localStorage.getItem('ffHubMusicMuted')==='1';const MENU_BEAT=60/132;
+<div id="buttonWorld" hidden><header><div class="eyebrow">REACTION DUEL 1v1</div><h1>FASTEST<br>FINGER</h1><small>ELEMENTAL ARENA · ONLINE MULTIPLAYER</small><details class="audio-settings"><summary>Sound settings</summary><label for="musicVolume">Menu music <input id="musicVolume" type="range" min="0" max="100" value="15"><output id="musicValue">15%</output></label></details></header><section id="join"><p class="game-description">Wait for the button to turn green, then click or tap as quickly as possible. The fastest valid reaction wins. Do not click early.</p><div class="v56-back-row"><button id="backHub" hidden>← Back</button></div><h2>Choose your mode</h2><div class="mode-grid"><button id="publicMode"><span class="tag">01 / MATCHMAKING</span><strong>Public server ↗</strong><small>Find an opponent online</small></button><button id="privateMode"><span class="tag">02 / INVITE ONLY</span><strong>Private server ↗</strong><small>Create or join a room</small></button><button id="practiceMode"><span class="tag">03 / TRAINING</span><strong>Practice ↗</strong><small>Challenge a computer opponent</small></button><button id="rankedMode"><span class="tag">04 / COMPETITIVE</span><strong>Ranked ↗</strong><small>Earn ranked points</small></button></div><div id="rankedPanel" hidden><h2>Ranked arena</h2><button id="rank1">1v1</button><button id="rank2">2v2</button><button id="rankBoard">Leaderboard</button><div id="board"></div><div id="duoPanel" hidden><h3>Ranked 2v2</h3><button id="duoFriend">Invite friend</button><button id="duoSolo">Solo queue</button><button id="duoTrain">2v2 practice</button><div id="duoOptions" hidden><h3 id="duoTitle">Duo lobby</h3><label id="partnerLabel">Teammate <select id="duoPartner"><option value="trainingFriend">Friend</option><option value="trainingSolo">AI teammate</option></select></label><label id="duoDifficultyLabel">Difficulty <select id="duoDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label><button id="duoCreate">Create party / Start</button><input id="duoCode" inputmode="numeric" maxlength="4" placeholder="Friend party code"><button id="duoEnter">Join friend</button></div></div><button id="rankBack">Back</button></div><div id="selection" hidden><h2>Match setup</h2><input id="name" maxlength="40" placeholder="Username"><p id="error" style="color:#f87171" role="alert"></p><div id="matchControls"><div><label for="target">Wins to win the match: </label><select id="target" style="font:inherit;padding:10px;background:#253047;color:white;border-radius:8px"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10" selected>10</option></select><p><small>Private room creator sets the target. Public matchmaking pairs matching targets.</small></p></div></div><div id="elements"></div><div id="skins"></div><div id="preview" class="fighter"></div><section id="customize"><h3>Fighter workshop</h3><label>Hair style <select id="hairStyle"><option>spiky</option><option>short</option><option>long</option><option>curly</option></select></label><div id="colors"></div><button id="resetLook" type="button">Reset appearance</button></section><button id="queue">Find opponent</button><div id="privateOptions"><button id="create">Create room</button><input id="code" maxlength="4" inputmode="numeric" placeholder="4-digit room code"><button id="enter">Join room</button></div><div id="practiceOptions" hidden><label for="difficulty">AI difficulty: </label><select id="difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select><button id="practiceStart">Start practice</button></div></div></section><section id="game" hidden><button type="button" id="buttonArenaBack">← Back to previous screen</button><nav class="arena-nav"><button id="menu">← Main menu</button><button id="mute" aria-pressed="false">Sound: on</button></nav><p>Room: <b id="room"></b> <button id="copy">Copy code</button></p><div id="players"></div><div id="result" hidden><h2 id="resultTitle"></h2><p id="rematchCount"></p></div><button id="ready">Ready up</button><button id="light">WAIT</button><p id="status"></p><small>Click only when green. Fastest valid reaction wins.</small></section><footer>Fastest Finger / Elemental Arena · V61</footer></div></main><aside id="chat" hidden><div class="chathead">MATCH CHAT <button id="hideChat" type="button">Hide</button></div><div id="chatBody"><div id="chatLog" role="log" aria-live="polite"></div><form id="chatForm"><input id="chatText" maxlength="160" autocomplete="off" placeholder="Type a message" aria-label="Chat message"><button>Send</button></form><small>Keep it friendly. Never share personal information.</small></div></aside><script src="/socket.io/socket.io.js"></script><script>const s=io(),e=id=>document.getElementById(id);let token=localStorage.getItem('ffRankToken');if(!token){token=crypto.randomUUID();localStorage.setItem('ffRankToken',token)}e('rankedMode').onclick=()=>{showRanked(true);e('rankedPanel').hidden=false;e('duoPanel').hidden=true;e('duoOptions').hidden=true;e('selection').hidden=true;document.querySelector('.mode-grid').hidden=true};e('rankBack').onclick=()=>{showRanked(false);e('rankedPanel').hidden=true;e('selection').hidden=true;document.querySelector('.mode-grid').hidden=false};e('rank1').onclick=()=>{e('duoPanel').hidden=true;duo='solo';chooseMode('ranked1')};e('rank2').onclick=()=>{e('duoPanel').hidden=false;e('duoOptions').hidden=true;e('selection').hidden=true};e('duoSolo').onclick=()=>{duo='solo';chooseMode('ranked2')};function chooseDuo(train){duo=train?'trainingFriend':'party';chooseMode('ranked2');e('queue').hidden=true;e('duoOptions').hidden=false;e('partnerLabel').hidden=!train;e('duoDifficultyLabel').hidden=!train;e('duoPartner').value='trainingFriend';e('duoTitle').textContent=train?'2v2 practice':'Invite a friend';e('duoCreate').textContent=train?'Create practice / Start':'Create party code';e('duoCode').hidden=false;e('duoEnter').hidden=false}e('duoFriend').onclick=()=>chooseDuo(false);e('duoTrain').onclick=()=>chooseDuo(true);e('duoPartner').onchange=()=>{duo=e('duoPartner').value;e('duoCode').hidden=duo==='trainingSolo';e('duoEnter').hidden=duo==='trainingSolo'};e('duoCreate').onclick=()=>join('');e('duoEnter').onclick=()=>{if(/^\d{4}$/.test(e('duoCode').value))join(e('duoCode').value)};e('rankBoard').onclick=()=>s.emit('leaderboard');s.on('leaderboard',rows=>{e('board').replaceChildren(...rows.map((p,i)=>{let d=document.createElement('p');d.textContent=`#${i+1} ${p.name} — ${p.points} RP`;return d}));if(!rows.length)e('board').textContent='No ranked scores yet'});
+let audio,muted=false,musicBus,effectsBus,musicTimer,musicStep=0,nextMusicTime=0,danceStart=0,menuPlaying=false,menuChannel=null,menuNoise=null;
+let hubMusicMuted=localStorage.getItem('ffHubMusicMuted')==='1';
+const MENU_BPM=90,MENU_BEAT=60/MENU_BPM,MENU_SWING=.048;
+let hubDanceRig=null,idleDanceStart=performance.now(),hubDanceFrame=0;
+const reduceHubMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 function readVolume(key,fallback){try{const v=localStorage.getItem(key);return v===null?fallback:Math.max(0,Math.min(100,Number(v)||0))}catch{return fallback}}
 function saveVolume(key,value){try{localStorage.setItem(key,value)}catch{}}
 for(const [id,out,key,def] of [['musicVolume','musicValue','ffMusic',15]]){e(id).value=readVolume(key,def);e(out).textContent=e(id).value+'%';e(id).oninput=()=>{e(out).textContent=e(id).value+'%';saveVolume(key,e(id).value);unlockAudio();syncAudio()}}
 function musicAllowed(){return !!identity&&!document.querySelector('main').hidden&&!e('hub').hidden&&!hubMusicMuted&&Number(e('musicVolume').value)>0&&!document.hidden}
-function alignDance(){const art=e('hubCharacterArt');if(!art)return;const delay=audio&&danceStart?danceStart-audio.currentTime:0;art.style.setProperty('--dance-delay',delay+'s');art.classList.remove('dance-live');void art.offsetWidth;art.classList.add('dance-live')}
-function syncAudio(){if(!audio||!musicBus)return;const t=audio.currentTime,on=musicAllowed()&&audio.state==='running';musicBus.gain.setTargetAtTime(on?Number(e('musicVolume').value)/100*.32:0,t,.14);effectsBus.gain.setTargetAtTime(muted?0:.8,t,.04);if(on&&!menuPlaying){menuPlaying=true;musicStep=0;nextMusicTime=t+.12;danceStart=nextMusicTime;alignDance();musicPhrase()}else if(!on&&menuPlaying){menuPlaying=false;nextMusicTime=0;danceStart=0}}
-function musicPhrase(){if(!menuPlaying||!audio||audio.state!=='running'||!musicAllowed())return;if(nextMusicTime<audio.currentTime-.2){nextMusicTime=audio.currentTime+.10;danceStart=nextMusicTime;alignDance()}if(nextMusicTime>audio.currentTime+.20)return;
-  const t=nextMusicTime,beat=MENU_BEAT,bar=musicStep++%8;nextMusicTime+=beat*4;
-  const chords=[[48,55,58,63],[48,55,58,62],[53,60,63,67],[53,60,63,69],[46,53,57,62],[46,53,57,65],[43,50,53,58],[43,50,53,62]];
-  const c=chords[bar],hz=n=>440*Math.pow(2,(n-69)/12);
-  function note(freq,at,dur,vol,type,cut,end){const o=audio.createOscillator(),g=audio.createGain(),f=audio.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(freq,at);if(end)o.frequency.exponentialRampToValueAtTime(end,at+dur);f.type='lowpass';f.frequency.value=cut;g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(vol,at+.008);g.gain.exponentialRampToValueAtTime(.0001,at+dur);o.connect(f).connect(g).connect(musicBus);o.start(at);o.stop(at+dur+.01)}
-  function drum(at,dur,vol,cut){const b=audio.createBuffer(1,Math.ceil(audio.sampleRate*dur),audio.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1);const src=audio.createBufferSource(),g=audio.createGain(),f=audio.createBiquadFilter();src.buffer=b;f.type='highpass';f.frequency.value=cut;g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.0001,at+dur);src.connect(f).connect(g).connect(musicBus);src.start(at);src.stop(at+dur)}
-  for(const [pos,n] of [[0,c[0]-12],[.75,c[0]-12],[1.5,c[1]-12],[2,c[0]-12],[2.75,c[2]-12],[3.5,c[1]-12]])note(hz(n),t+pos*beat,beat*.40,.31,'sawtooth',950);
-  for(const pos of [.5,1.75,2.5,3.75])for(const n of c.slice(1))note(hz(n+12),t+pos*beat,beat*.20,.075,'triangle',2600);
-  for(let i=0;i<4;i++){note(125,t+i*beat,.14,.36,'sine',720,43);drum(t+(i+.5)*beat,.055,.07,5400);if(i%2===1){drum(t+i*beat,.14,.18,1400);note(190,t+i*beat,.09,.10,'triangle',1600,100)}}
-  const melody=bar%4===0?[[0,72],[.75,75],[1.5,79],[2.5,82],[3,79]]:bar%4===1?[[0,74],[.5,72],[1.5,67],[2.75,70],[3.5,72]]:bar%4===2?[[0,77],[.75,81],[1.5,84],[2,81],[3.25,79]]:[[.5,75],[1,72],[2,74],[2.75,70],[3.5,67]];
-  for(const [pos,n] of melody){note(hz(n),t+pos*beat,beat*.31,.13,'square',1800);note(hz(n-12),t+pos*beat,beat*.28,.07,'triangle',3200)}
+// Original instrumental: sparse, syncopated hip-hop with a swung pocket.
+// No recorded song, samples, or external music assets are used.
+function createMenuChannel(){const ch=audio.createGain();ch.gain.value=1;ch.connect(musicBus);return ch}
+function stopMenuChannel(t){const old=menuChannel;menuChannel=null;if(old){old.gain.cancelScheduledValues(t);old.gain.setTargetAtTime(0,t,.045);setTimeout(()=>{try{old.disconnect()}catch{}},300)}}
+function startMenuClock(t){musicStep=0;danceStart=t+.10;nextMusicTime=danceStart;alignDance()}
+function syncAudio(){
+ if(!audio||!musicBus)return;
+ const t=audio.currentTime,on=musicAllowed()&&audio.state==='running';
+ musicBus.gain.setTargetAtTime(on?Number(e('musicVolume').value)/100*.55:0,t,.12);
+ effectsBus.gain.setTargetAtTime(muted?0:.8,t,.04);
+ if(on&&!menuPlaying){menuPlaying=true;menuChannel=createMenuChannel();startMenuClock(t);musicPhrase()}
+ else if(!on&&menuPlaying){idleDanceStart=performance.now()-Math.max(0,t-danceStart)*1000;menuPlaying=false;nextMusicTime=0;danceStart=0;stopMenuChannel(t);alignDance()}
 }
-function initBuses(){if(musicBus)return;musicBus=audio.createGain();effectsBus=audio.createGain();musicBus.gain.value=0;effectsBus.gain.value=.8;musicBus.connect(audio.destination);effectsBus.connect(audio.destination);musicTimer=setInterval(musicPhrase,100);syncAudio()}
+const menuHz=n=>440*Math.pow(2,(n-69)/12);
+function menuTone(at,hz,dur,vol,type='triangle',cut=3000,end=0,attack=.008){
+ const ch=menuChannel;if(!ch)return;
+ const o=audio.createOscillator(),g=audio.createGain(),f=audio.createBiquadFilter();
+ o.type=type;o.frequency.setValueAtTime(hz,at);
+ if(end>0)o.frequency.exponentialRampToValueAtTime(end,at+Math.min(dur*.45,.095));
+ f.type='lowpass';f.frequency.value=cut;g.gain.setValueAtTime(.0001,at);
+ g.gain.linearRampToValueAtTime(vol,at+Math.min(attack,dur*.25));
+ g.gain.exponentialRampToValueAtTime(.0001,at+dur);
+ o.connect(f).connect(g).connect(ch);o.start(at);o.stop(at+dur+.015);
+}
+function menuPerc(at,dur,vol,type,cut,q=.7){
+ const ch=menuChannel;if(!ch)return;
+ if(!menuNoise){menuNoise=audio.createBuffer(1,Math.ceil(audio.sampleRate*.36),audio.sampleRate);const a=menuNoise.getChannelData(0);let seed=9167;for(let i=0;i<a.length;i++){seed=(seed*16807)%2147483647;a[i]=(seed/2147483647)*2-1}}
+ const src=audio.createBufferSource(),g=audio.createGain(),f=audio.createBiquadFilter();src.buffer=menuNoise;f.type=type;f.frequency.value=cut;f.Q.value=q;
+ g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(vol,at+.003);g.gain.exponentialRampToValueAtTime(.0001,at+dur);src.connect(f).connect(g).connect(ch);src.start(at);src.stop(at+dur+.008);
+}
+function menuKick(t,vel){
+ menuTone(t,112,.22,.54*vel,'sine',800,42,.003);
+ menuTone(t,68,.13,.13*vel,'triangle',400,46,.004);
+ menuPerc(t,.024,.035*vel,'bandpass',1700,1.1);
+}
+function menuClap(t){
+ // Short layered bursts give the backbeat a wider handclap sound.
+ for(const [d,g] of [[0,.12],[.012,.16],[.026,.24]])menuPerc(t+d,.045,g,'bandpass',1900,.75);
+ menuPerc(t+.024,.17,.10,'highpass',1000,.65);
+ menuTone(t,168,.09,.075,'triangle',1100,95,.005);
+}
+function menuBass(t,n,beats,vel){
+ const len=beats*MENU_BEAT,hz=menuHz(n);
+ menuTone(t,hz,len,.28*vel,'sine',450,0,.012);
+ menuTone(t,hz,len*.88,.095*vel,'triangle',850,0,.007);
+ menuTone(t,hz*2,len*.68,.045*vel,'triangle',1400,0,.009);
+}
+function menuKeys(t,n,len,vel,echo=true){
+ const hz=menuHz(n);menuTone(t,hz,len,.085*vel,'triangle',2600,0,.009);
+ menuTone(t,hz*2,len*.55,.025*vel,'sine',3800,0,.004);
+ if(echo)menuTone(t+MENU_BEAT*.375,hz,len*.65,.023*vel,'sine',1400,0,.008);
+}
+// Eight-bar arrangement; original harmonic and melodic figures.
+const MENU_HARMONY=[
+ {bass:41,keys:[56,60,63,67]},{bass:41,keys:[56,60,65,67]},
+ {bass:37,keys:[53,56,60,63]},{bass:37,keys:[53,56,60,65]},
+ {bass:44,keys:[55,60,63,68]},{bass:44,keys:[55,60,65,68]},
+ {bass:39,keys:[55,58,60,65]},{bass:39,keys:[55,58,62,65]}
+];
+const MENU_KICKS=[[0,6,10,13],[0,3,8,11,14],[0,5,8,14],[0,6,10,15]];
+const MENU_BASS=[
+ [[0,0,.85,1],[6,0,.55,.82],[10,7,.41,.86],[13,0,.62,.94]],
+ [[0,0,.68,1],[3,12,.38,.7],[8,0,.65,.92],[11,7,.46,.78],[14,0,.38,.9]],
+ [[0,0,.8,1],[5,0,.5,.85],[8,7,.62,.87],[14,0,.42,.9]],
+ [[0,0,.82,1],[6,7,.43,.8],[10,0,.64,.93],[15,12,.19,.64]]
+];
+const MENU_LEAD=[
+ [[2,77,.22],[7,72,.17],[11,75,.26],[14,68,.31]],
+ [[1,72,.27],[6,67,.19],[10,70,.22],[15,72,.17]],
+ [[2,65,.24],[7,68,.20],[10,72,.3],[14,70,.18]],
+ [[0,72,.24],[6,77,.17],[9,75,.25],[14,68,.29]],
+ [[2,79,.24],[5,75,.19],[11,72,.27],[14,70,.19]],
+ [[2,68,.24],[7,72,.18],[10,65,.31],[15,67,.18]],
+ [[3,70,.24],[6,74,.18],[11,77,.27],[14,72,.18]],
+ [[1,75,.24],[6,70,.2],[11,67,.24],[15,72,.18]]
+];
+function menuStepAt(step,t){
+ const bar=Math.floor(step/16)%8,i=step%16,h=MENU_HARMONY[bar],groove=bar%4;
+ if(MENU_KICKS[groove].includes(i))menuKick(t,i===0?1:.8);
+ if(i===4||i===12)menuClap(t);
+ if(i%2===0)menuPerc(t,i===6||i===14?.12:.053,i%4===0?.06:.095,'highpass',6500,.65);
+ if((i===11&&bar%2===1)||(i===15&&bar%4===3))menuPerc(t,.042,.065,'highpass',8200,.6);
+ for(const [slot,offset,len,velocity] of MENU_BASS[groove])if(slot===i)menuBass(t,h.bass+offset,len,velocity);
+ // Soft offbeat electric-key chops, leaving room for the bass and snare.
+ if(i===2||i===9||(i===14&&bar%2===0))for(const n of h.keys)menuKeys(t,n,i===9?.30:.18,.72,false);
+ for(const [slot,n,len] of MENU_LEAD[bar])if(slot===i)menuKeys(t,n,len,.98);
+ if(i===0){for(const n of h.keys.slice(0,3))menuTone(t,menuHz(n),.66,.020,'sine',900,0,.055)}
+}
+function musicPhrase(){
+ if(!menuPlaying||!audio||audio.state!=='running'||!musicAllowed())return;
+ const now=audio.currentTime;
+ if(nextMusicTime<now-.18){
+   stopMenuChannel(now);menuChannel=createMenuChannel();startMenuClock(now);
+ }
+ // Advance from a single beat origin instead of accumulating timer error.
+ while(nextMusicTime<now+.14){
+   menuStepAt(musicStep,Math.max(nextMusicTime,now+.004));musicStep++;
+   nextMusicTime=danceStart+(musicStep/4+(musicStep%2?MENU_SWING:0))*MENU_BEAT;
+ }
+}
+function initBuses(){
+ if(musicBus)return;
+ musicBus=audio.createGain();effectsBus=audio.createGain();musicBus.gain.value=0;effectsBus.gain.value=.8;
+ musicBus.connect(audio.destination);effectsBus.connect(audio.destination);musicTimer=setInterval(musicPhrase,40);syncAudio();
+}
 document.addEventListener('pointerdown',unlockAudio,{once:true});document.addEventListener('keydown',unlockAudio,{once:true});
 const menuObserver=new MutationObserver(syncAudio);for(const el of [e('hub'),document.querySelector('main'),e('join')])menuObserver.observe(el,{attributes:true,attributeFilter:['hidden']});document.addEventListener('visibilitychange',syncAudio);
 function unlockAudio(){try{audio ||= new (window.AudioContext||window.webkitAudioContext)();initBuses();if(audio.state==='suspended')audio.resume().then(syncAudio).catch(()=>{});else syncAudio()}catch{}}
@@ -348,7 +435,101 @@ const hubMusic=document.createElement('div');hubMusic.id='hubMusicControls';hubM
 function syncHubMusicUI(){e('hubMusicToggle').textContent='Music: '+(hubMusicMuted?'off':'on');e('hubMusicToggle').setAttribute('aria-pressed',String(hubMusicMuted));e('hubMusicVolume').value=e('musicVolume').value}
 e('hubMusicToggle').onclick=()=>{hubMusicMuted=!hubMusicMuted;localStorage.setItem('ffHubMusicMuted',hubMusicMuted?'1':'0');syncHubMusicUI();unlockAudio();syncAudio()};
 e('hubMusicVolume').oninput=()=>{e('musicVolume').value=e('hubMusicVolume').value;e('musicVolume').oninput();syncHubMusicUI()};e('musicVolume').addEventListener('input',syncHubMusicUI);syncHubMusicUI();
-const oldHubCharacter60=updateHubCharacter;updateHubCharacter=function(){oldHubCharacter60();const art=e('hubCharacterArt'),arm=art.querySelector('.dance-left-arm'),hand=art.querySelector('.dance-left-hand');if(arm&&hand){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','left-groove');arm.before(g);g.append(arm,hand)}alignDance()};
+// V61: an eight-beat side-to-side groove, alternating head sweeps.
+// All rigging is local to the small hub SVG; character editor and battles retain the original art.
+const SVG_NS='http://www.w3.org/2000/svg';
+function hubSvg(tag,attrs={}){const n=document.createElementNS(SVG_NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n}
+function hubPath(original,d){const n=original.cloneNode(false);n.setAttribute('d',d);return n}
+function makeHubArm(color,handFill,x,y,side){
+ const arm=hubSvg('g',{'class':'dougie-arm'});
+ const edge=hubSvg('path',{fill:'none',stroke:'#172033','stroke-width':19,'stroke-linecap':'round','stroke-linejoin':'round'});
+ const sleeve=hubSvg('path',{fill:'none',stroke:color,'stroke-width':14.5,'stroke-linecap':'round','stroke-linejoin':'round'});
+ const fist=hubSvg('circle',{r:8.5,fill:handFill,stroke:'#172033','stroke-width':2.4});
+ arm.append(edge,sleeve,fist);
+ return {arm,edge,sleeve,fist,x,y,side};
+}
+function rigHubArt(){
+ const art=e('hubCharacterArt'),svg=art?.querySelector('svg'),body=svg?.querySelector('.body');
+ if(!body||body.children.length!==17){hubDanceRig=null;return}
+ const q=Array.from(body.children),character=identity?.character||{},custom=cleanLook(character.look||{});
+ const [primary]=palettes[palettes[character.element]?character.element:'water'][Math.max(0,Math.min(2,Number(character.skin)||0))];
+ const shirt=custom.shirt||primary,skin=q[5].getAttribute('fill')||custom.tone||'#d59a75';
+ const left=hubSvg('g',{'class':'dougie-leg-left'}),right=hubSvg('g',{'class':'dougie-leg-right'});
+ left.append(hubPath(q[0],'M47 100L43 129 62 133 72 109 70 100Z'),hubPath(q[1],'M43 125L34 137 62 137 65 128Z'));
+ right.append(hubPath(q[0],'M70 100L72 109 82 132 103 129 92 99Z'),hubPath(q[1],'M83 128L82 137 110 137 102 125Z'));
+ const torso=hubSvg('g',{'class':'dougie-torso'}),head=hubSvg('g',{'class':'dougie-head'});
+ head.append(...q.slice(9,16));
+ const leftArm=makeHubArm(shirt,skin,48,73,-1),rightArm=makeHubArm(shirt,skin,93,73,1);
+ torso.append(q[2],q[6],q[7],q[8],head,q[16],leftArm.arm,rightArm.arm);
+ body.replaceChildren(left,right,torso);
+ body.classList.add('dougie-rig');
+ hubDanceRig={svg,body,torso,head,left,right,leftArm,rightArm,shadow:svg.querySelector(':scope > ellipse')};
+ // Visible overflow permits hands above the hair without enlarging the profile card.
+ svg.setAttribute('viewBox','-4 -6 148 158');
+ alignDance();
+}
+// Joint solver: keep the elbow bent outward and hand on its planned target.
+// The two connected arm segments stay the same length.
+function poseHubArm(a,hx,hy){
+ let dx=hx-a.x,dy=hy-a.y,dist=Math.hypot(dx,dy);
+ if(dist<.01){dx=a.side;dy=0;dist=1}
+ const reach=Math.max(8,Math.min(48.5,dist)),ux=dx/dist,uy=dy/dist;
+ hx=a.x+ux*reach;hy=a.y+uy*reach;
+ const bend=Math.sqrt(Math.max(0,25*25-(reach/2)*(reach/2)));
+ const ex=a.x+ux*reach/2-uy*bend*a.side,ey=a.y+uy*reach/2+ux*bend*a.side;
+ const d='M'+a.x+' '+a.y+' L'+ex.toFixed(2)+' '+ey.toFixed(2)+' L'+hx.toFixed(2)+' '+hy.toFixed(2);
+ a.edge.setAttribute('d',d);a.sleeve.setAttribute('d',d);a.fist.setAttribute('cx',hx.toFixed(2));a.fist.setAttribute('cy',hy.toFixed(2));
+}
+// [body lean, left hand x/y, right hand x/y, head roll]; each pose is a half beat.
+// A head sweep on one side, a chest-level arm groove, then the mirrored move.
+const HUB_DANCE_HALF=[
+ [-.75,32,103,100,98,-4],
+ [-1,20,65,76,98,-6],
+ [-.8,39,31,70,90,-4],
+ [-.25,59,28,77,96,3],
+ [.35,68,42,112,92,7],
+ [.85,35,82,103,106,4],
+ [.5,58,92,78,80,0],
+ [-.1,41,106,115,82,-3]
+];
+const HUB_DANCE_POSES=HUB_DANCE_HALF.concat(HUB_DANCE_HALF.map(([lean,lx,ly,rx,ry,head])=>[-lean,140-rx,ry,140-lx,ly,-head]));
+function hubPoseAt(beat){
+ const n=HUB_DANCE_POSES.length,step=((beat*2)%n+n)%n,i=Math.floor(step),f=step-i,eased=f*f*(3-2*f);
+ return HUB_DANCE_POSES[i].map((x,k)=>x+(HUB_DANCE_POSES[(i+1)%n][k]-x)*eased);
+}
+function paintHubDance(beat){
+ const r=hubDanceRig;if(!r)return;
+ if(reduceHubMotion.matches){
+   r.body.removeAttribute('transform');r.torso.removeAttribute('transform');r.head.removeAttribute('transform');r.left.removeAttribute('transform');r.right.removeAttribute('transform');r.shadow?.removeAttribute('transform');
+   poseHubArm(r.leftArm,30,99);poseHubArm(r.rightArm,120,79);return;
+ }
+ const [lean,lx,ly,rx,ry,roll]=hubPoseAt(beat);
+ const bounce=Math.sin(Math.PI*((beat%1+1)%1)),sway=lean*6.2;
+ r.body.setAttribute('transform','translate('+sway.toFixed(2)+' '+(3.3-5.1*bounce).toFixed(2)+')');
+ r.torso.setAttribute('transform','rotate('+(lean*13).toFixed(2)+' 70 103) translate(0 '+(1.4*(1-bounce)).toFixed(2)+')');
+ r.head.setAttribute('transform','rotate('+(roll-lean*4).toFixed(2)+' 70 61)');
+ r.left.setAttribute('transform','rotate('+(-lean*6).toFixed(2)+' 57 106) translate(0 '+(-Math.max(0,lean)*bounce*3.5).toFixed(2)+')');
+ r.right.setAttribute('transform','rotate('+(-lean*6).toFixed(2)+' 87 106) translate(0 '+(-Math.max(0,-lean)*bounce*3.5).toFixed(2)+')');
+ r.shadow?.setAttribute('transform','translate('+(sway*.65).toFixed(2)+' 0)');
+ poseHubArm(r.leftArm,lx,ly);poseHubArm(r.rightArm,rx,ry);
+}
+function hubDanceVisible(){return !!identity&&!document.hidden&&!document.querySelector('main').hidden&&!e('hub').hidden&&!!hubDanceRig&&!e('hubCharacter').hidden}
+function hubDanceLoop(now){
+ hubDanceFrame=0;if(!hubDanceVisible())return;
+ const beat=menuPlaying&&audio?.state==='running'?Math.max(0,(audio.currentTime-danceStart)/MENU_BEAT):((now-idleDanceStart)/1000/MENU_BEAT);
+ paintHubDance(beat);
+ if(!reduceHubMotion.matches)hubDanceFrame=requestAnimationFrame(hubDanceLoop);
+}
+function alignDance(){
+ if(hubDanceFrame)cancelAnimationFrame(hubDanceFrame);
+ hubDanceFrame=0;if(hubDanceVisible())hubDanceFrame=requestAnimationFrame(hubDanceLoop);
+}
+const oldHubCharacter60=updateHubCharacter;
+updateHubCharacter=function(){hubDanceRig=null;oldHubCharacter60();rigHubArt()};
+const hubDanceObserver=new MutationObserver(alignDance);
+for(const el of [e('hub'),document.querySelector('main'),e('hubCharacter')])hubDanceObserver.observe(el,{attributes:true,attributeFilter:['hidden']});
+document.addEventListener('visibilitychange',alignDance);
+if(reduceHubMotion.addEventListener)reduceHubMotion.addEventListener('change',alignDance);else reduceHubMotion.addListener(alignDance);
 // Local practice results are queued by account and retried after a reconnect.
 // They are informational, never used for points or leaderboards.
 let practiceSending=false;
