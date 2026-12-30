@@ -1,7 +1,7 @@
 const SHOP_TEST_MODE=process.env.SHOP_TEST_MODE!=="false";const shopTestRewards=new Map();
 const app=require('express')(),server=require('http').createServer(app),io=require('socket.io')(server),crypto=require('crypto');const browserLocks=new Map(),accountLocks=new Map(),rankPairs=new Map();
 // V83: initialize the first-party browser cookie before Socket.IO connects.
-const BUILD_VERSION=84;
+const BUILD_VERSION=85;
 function browserId(req){return /(?:^|;\s*)ffBrowser=([a-f0-9]{64})(?:;|$)/.exec(req.headers?.cookie||'')?.[1]||''}
 const browserReservedAt=new Map();
 app.use((req,res,next)=>{
