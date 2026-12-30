@@ -386,10 +386,7 @@ function backMini(kind){if(kind==='ball'){if(ballEntered||!e('ballArena').hidden
 for(const [id,kind] of [['ballBack','ball'],['rushBack','rush'],['memBack','mem'],['rushLeave','rush'],['memLeave','mem']]){e(id).textContent='← Back';e(id).onclick=()=>backMini(kind);}
 for(const [id,reset] of [['ballGame',()=>ballEntered=false],['rushGame',()=>rushEntered=false],['memoryGame',()=>memEntered=false]]){const old=e(id).onclick;e(id).onclick=function(ev){reset();old.call(this,ev);};}
 // Shop tabs and categories also have a previous-view history.
-let shopHistory=[];function shopSnapshot(){return [rewardTab,rewardCategory];}function shopBack(){if(shopHistory.length){[rewardTab,rewardCategory]=shopHistory.pop();drawRewards();}else e('rewardDialog').close();}
-for(const id of ['openRewards','hubInventory']){const old=e(id).onclick;e(id).onclick=function(ev){shopHistory=[];old.call(this,ev);};}
-for(const id of ['publicShop','rankShop','inventoryShop']){const old=e(id).onclick;e(id).onclick=function(ev){const prev=shopSnapshot();old.call(this,ev);if(prev[0]!==rewardTab)shopHistory.push(prev);};}
-e('rewardCategories').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b&&b.textContent!==rewardCategory)shopHistory.push(shopSnapshot());},true);
+function shopBack(){e('rewardDialog').close();}
 e('closeRewards').textContent='← Back';e('closeRewards').onclick=shopBack;e('rewardDialog').addEventListener('cancel',ev=>{ev.preventDefault();shopBack();});
 
 // V51: the logo is the only main-hub navigation control.
@@ -397,8 +394,8 @@ function setBackHidden(id,value){if(e(id).hidden!==value)e(id).hidden=value;}
 function syncBackVisibility(){
  setBackHidden('backHub',!(buttonParents.length||!e('game').hidden));
  setBackHidden('ballBack',!(ballEntered||!e('ballArena').hidden));
- setBackHidden('rushBack',!(rushEntered||!e('rushArena').hidden));
- setBackHidden('memBack',!(memEntered||!e('memArena').hidden));
+ setBackHidden('rushBack',false);
+ setBackHidden('memBack',false);
 }
 document.addEventListener('click',()=>queueMicrotask(syncBackVisibility));
 new MutationObserver(syncBackVisibility).observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['hidden']});
@@ -422,7 +419,9 @@ e('rushCode').oninput=()=>{e('rushCode').value=e('rushCode').value.replace(/[^0-
 e('rushDifficulty').onchange=()=>{e('rushStart').disabled=!e('rushDifficulty').value;};
 e('rushStart').onclick=()=>{if(!e('rushDifficulty').value)return;rushJoin('practice');rushPracticeStart();};
 e('rushCopy').onclick=async()=>{try{await navigator.clipboard.writeText(e('rushCodeDisplay').textContent);e('rushStatus').textContent='Room code copied';}catch{e('rushStatus').textContent='Copy the four digits shown above.';}};
-e('rushBack').onclick=()=>{const previous=rushSetup;const inSetup=!e('rushPrivatePanel').hidden||!e('rushPracticePanel').hidden;rushClose();rushEntered=false;rushSetup='';if(!inSetup&&previous)showRushSetup(previous);syncBackVisibility();};
+e('rushBack').onclick=()=>{if(!e('rushModes').hidden&&e('rushArena').hidden){rushEntered=false;rushSetup='';rushClose();openHub();return;}const previous=rushSetup;const inSetup=!e('rushPrivatePanel').hidden||!e('rushPracticePanel').hidden;rushClose();rushEntered=false;rushSetup='';if(!inSetup&&previous)showRushSetup(previous);syncBackVisibility();};
+e('memBack').onclick=()=>{if(!e('memModes').hidden&&e('memArena').hidden){memEntered=false;memoryClose();openHub();}else{memEntered=false;memoryClose();}syncBackVisibility();};
+e('rushArenaBack').onclick=()=>e('rushBack').click();
 const rushOpen54=e('rushGame').onclick;e('rushGame').onclick=function(ev){rushSetup='';rushOpen54.call(this,ev);};
 
 
